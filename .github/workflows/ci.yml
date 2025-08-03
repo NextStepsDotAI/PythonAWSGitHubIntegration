@@ -1,0 +1,41 @@
+name: What Triggered This?
+
+on:
+  # Trigger on push to any branch
+  push:
+  # Trigger on pull request events (opened, reopened, synchronized, etc.)
+  pull_request:
+  # Allow manual triggering from the GitHub Actions tab
+  workflow_dispatch:
+  # Trigger on an issue being opened (example for other events)
+  issues:
+    types: [opened]
+  # You can add more events from https://docs.github.com/en/actions/learn-github-actions/events-that-trigger-workflows
+  # For example:
+  # create: # when a branch or tag is created
+  # delete: # when a branch or tag is deleted
+  # schedule: # run on a cron schedule
+  #   - cron: '0 0 * * *' # daily at midnight UTC
+
+jobs:
+  print_trigger:
+    runs-on: ubuntu-latest # The type of virtual machine to run the job on
+
+    steps:
+      - name: Checkout code (optional for this simple workflow, but good practice)
+        uses: actions/checkout@v4
+
+      - name: Print the name of the triggering event
+        run: |
+          echo "Workflow triggered by event: ${{ github.event_name }}"
+
+      - name: Print the full event payload (more robustly with temporary file)
+        run: |
+          echo "Full event payload:"
+          # Use single quotes to ensure the entire JSON string is passed literally
+          # and redirect it to a temporary file.
+          echo '${{ toJson(github.event) }}' > event_payload.json
+          # Use jq to pretty-print the content of the file.
+          jq . event_payload.json
+          # Clean up the temporary file (optional but good practice)
+          rm event_payload.json
